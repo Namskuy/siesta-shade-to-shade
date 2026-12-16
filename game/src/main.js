@@ -239,7 +239,7 @@ function stageScreenshotScene(state, scene) {
     // Market at Noon mid-action: courier cooling in stall shade at the
     // edge of a cone, HEAT high, alarm raised, cart in view top-right.
     startStreet(state, 2);
-    state.player.x = 632; state.player.y = 412;
+    state.player.x = 632; state.player.y = 442;
     state.player.heat = 64; state.player.inShade = true;
     state.player.hasParasol = true; state.player.olives = 3;
     state.player.facing = -0.5; state.player.moving = true; state.player.walkPhase = 2.2;
@@ -248,7 +248,7 @@ function stageScreenshotScene(state, scene) {
     placeGuardForScene(state.guards[0], 470, 262, 0.12, 0.18);
     placeGuardForScene(state.guards[1], 640, 560, -1.35, 0.42);
     placeGuardForScene(state.guards[2], 1006, 438, 2.85, 0.08);
-    state.noiseRings.push(createNoiseRing(632, 412, 118, 'steps'));
+    state.noiseRings.push(createNoiseRing(632, 442, 118, 'steps'));
     state.noiseRings[0].age = 0.4;
     state.banner = 'Near miss! Village alarm 1/3 — cones widen!';
     state.bannerTimer = 3;

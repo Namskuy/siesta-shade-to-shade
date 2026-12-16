@@ -272,7 +272,7 @@ function drawWinScreen(ctx, state) {
   ctx.font = 'italic 23px Georgia, serif';
   ctx.fillStyle = '#7a5228';
   ctx.fillText(state.level.name + ' — crossed at noon, parcel intact', 640, 232);
-  drawGelatoCartExit(ctx, { x: 640, y: 372 }, state.time);
+  drawGelatoCartExit(ctx, { x: 640, y: 372 }, state.time, true);
   starRow(ctx, 640, 486, state.lastStars, 26);
   ctx.fillStyle = PALETTE.ink;
   ctx.font = '22px Georgia, serif';

@@ -307,7 +307,7 @@ function drawNoiseRings(ctx, state) {
   }
 }
 
-function drawGelatoCartExit(ctx, exit, time) {
+function drawGelatoCartExit(ctx, exit, time, hideArrow) {
   var pulse = 1 + Math.sin(time * 3.2) * 0.07;
   ctx.strokeStyle = 'rgba(255,255,255,0.95)';
   ctx.lineWidth = 4;
@@ -339,6 +339,7 @@ function drawGelatoCartExit(ctx, exit, time) {
   // Bouncing arrow so the goal is unmistakable in a thumbnail. Near the
   // top of the street it points in from the side instead of hiding
   // under the HUD bar.
+  if (hideArrow) return;
   var bob = Math.sin(time * 4) * 6;
   ctx.fillStyle = '#e33e1f';
   ctx.beginPath();
