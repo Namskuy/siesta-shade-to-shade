@@ -150,28 +150,27 @@ function drawTitleScreen(ctx, state) {
   for (var i = 0; i < lines.length; i++) ctx.fillText(lines[i], 640, 334 + i * 27);
   // Hero sprites at poster scale.
   ctx.save();
-  ctx.translate(368, 606);
-  ctx.scale(1.38, 1.38);
-  ctx.translate(-368, -606);
+  ctx.translate(346, 606);
+  ctx.scale(1.22, 1.22);
+  ctx.translate(-346, -606);
   drawCourier(ctx, {
-    x: 368, y: 582, facing: 0.15, moving: true, sneaking: false,
+    x: 346, y: 582, facing: 0.15, moving: true, sneaking: false,
     walkPhase: state.time * 7, inShade: true, heat: 30, parasolOpen: false
   }, state.time);
   ctx.restore();
   ctx.save();
-  ctx.translate(912, 606);
-  ctx.scale(1.38, 1.38);
-  ctx.translate(-912, -606);
+  ctx.translate(934, 606);
+  ctx.scale(1.22, 1.22);
+  ctx.translate(-934, -606);
   drawGrandmother(ctx, {
-    x: 912, y: 582, angle: Math.PI + 0.2, detection: 0.18, state: 'patrol',
+    x: 934, y: 582, angle: Math.PI + 0.2, detection: 0, state: 'patrol',
     dress: PALETTE.grandmotherDress, index: 0, speedNow: 0, walkPhase: 0
   }, state.time);
   ctx.restore();
-  var pulse = 0.78 + Math.sin(state.time * 3.4) * 0.22;
+  var pulse = 0.82 + Math.sin(state.time * 3.4) * 0.18;
   ctx.globalAlpha = pulse;
-  ctx.fillStyle = '#ffd644';
-  ctx.font = 'bold 29px Georgia, serif';
-  ctx.fillText('▶  CLICK or press ENTER to start', 640, 664);
+  drawLabelPill(ctx, 640, 664, '▶  CLICK or press ENTER to start',
+    'rgba(8,63,71,0.94)', '#ffd644', 26);
   ctx.globalAlpha = 1;
 }
 
