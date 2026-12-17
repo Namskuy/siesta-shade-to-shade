@@ -186,9 +186,24 @@ function drawStreetMapScreen(ctx, state) {
     ctx.fillStyle = PALETTE.wallCream;
     drawRoundedRect(ctx, hx, hy, 104, 74, 7); ctx.fill();
     ctx.fillStyle = d % 2 ? PALETTE.roofOrange : PALETTE.roofRed;
-    drawRoundedRect(ctx, hx + 12, hy + 12, 80, 50, 5); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,220,180,0.7)'; ctx.lineWidth = 3;
+    drawRoundedRect(ctx, hx + 10, hy + 10, 84, 54, 5); ctx.fill();
+    // Curved tile rows + ridge, same language as the street roofs.
+    for (var ty = hy + 16; ty < hy + 60; ty += 13) {
+      for (var tx = hx + 14; tx < hx + 88; tx += 15) {
+        ctx.fillStyle = (tx + ty) % 3 ? 'rgba(232,130,84,0.8)' : 'rgba(178,74,44,0.8)';
+        ctx.beginPath(); ctx.arc(tx + 7, ty + 6, 7, Math.PI, 0); ctx.fill();
+      }
+    }
+    ctx.strokeStyle = 'rgba(255,220,180,0.75)'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(hx + 8, hy + 37); ctx.lineTo(hx + 96, hy + 37); ctx.stroke();
+    // Chimney + bougainvillea corner.
+    ctx.fillStyle = '#9a5a44'; ctx.fillRect(hx + 66, hy + 16, 13, 13);
+    ctx.fillStyle = '#e86aa0';
+    for (var bl = 0; bl < 7; bl++) {
+      ctx.beginPath();
+      ctx.arc(hx + 94 + Math.sin(bl * 2.4 + d) * 9, hy + 10 + bl * 4, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
   drawOrangeTree(ctx, { x: 250, y: 640, r: 52 }, state.time);
   drawOrangeTree(ctx, { x: 1030, y: 640, r: 52 }, state.time);

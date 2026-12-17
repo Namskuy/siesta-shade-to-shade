@@ -14,7 +14,7 @@ var PALETTE = {
   street: '#e8b07d', streetDark: '#d99a5f', cobble: '#c9854e',
   plaza: '#efc08a', gravel: '#cbb59a', gravelDot: '#a98f6e',
   grass: '#7fae56', grassDark: '#67914a', carpet: '#b8452f', carpetTrim: '#e8c46a',
-  shade: 'rgba(0,138,148,0.56)', shadeEdge: 'rgba(4,96,106,0.95)',
+  shade: 'rgba(0,128,142,0.46)', shadeEdge: 'rgba(4,96,106,0.95)',
   shadeDeep: 'rgba(9,84,94,0.62)',
   coneCalm: 'rgba(255,214,64,0.34)', coneEdge: 'rgba(230,160,20,0.75)',
   coneHot: 'rgba(255,84,40,0.42)',

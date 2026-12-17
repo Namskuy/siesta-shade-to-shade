@@ -25,21 +25,48 @@ function drawLabelPill(ctx, x, y, text, fill, ink, fontSize) {
 }
 
 function drawStreetGround(ctx, level, time) {
-  ctx.fillStyle = '#d98e54';
+  // G1 visual contract: noon sun from upper-left, warm terracotta stone,
+  // teal shade, cream walls. Every shadow falls south-east, short+hard.
+  ctx.fillStyle = '#c97a44';
   ctx.fillRect(0, HUD_H, VIEW_W, VIEW_H - HUD_H);
-  ctx.fillStyle = PALETTE.street;
+  var base = ctx.createLinearGradient(0, STREET.y, VIEW_W, VIEW_H);
+  base.addColorStop(0, '#f0bd84');
+  base.addColorStop(0.55, PALETTE.street);
+  base.addColorStop(1, '#dd9a5e');
+  ctx.fillStyle = base;
   ctx.fillRect(STREET.x, STREET.y, STREET.w, STREET.h);
-  // Cobblestone courses with seeded jitter — same stones every frame.
+  // Irregular flagstone paving: seeded stones, each with a lit top edge
+  // and a south-east shadow lip, so the plaza has real texture/depth.
   var rand = seededRandom(1234);
-  ctx.strokeStyle = 'rgba(160,95,50,0.35)';
-  ctx.lineWidth = 2;
-  for (var y = STREET.y + 34; y < STREET.y + STREET.h; y += 34) {
-    ctx.beginPath(); ctx.moveTo(STREET.x, y); ctx.lineTo(STREET.x + STREET.w, y); ctx.stroke();
+  var stoneTones = ['#e9b57e', '#e0a068', '#eebd8a', '#d9955c', '#e8ac72', '#e5a971'];
+  for (var row = 0; row < 14; row++) {
+    var sy = STREET.y + 4 + row * 48;
+    var sx = STREET.x + 4 - (row % 2) * 26;
+    while (sx < STREET.x + STREET.w - 10) {
+      var sw = 58 + rand() * 52, sh = 38 + rand() * 8;
+      ctx.fillStyle = 'rgba(146,84,42,0.34)';
+      drawRoundedRect(ctx, sx + 2, sy + 3, sw, sh, 9); ctx.fill();
+      ctx.fillStyle = stoneTones[Math.floor(rand() * stoneTones.length)];
+      drawRoundedRect(ctx, sx, sy, sw, sh, 9); ctx.fill();
+      ctx.fillStyle = 'rgba(255,240,210,0.32)';
+      drawRoundedRect(ctx, sx + 4, sy + 3, sw - 10, 7, 4); ctx.fill();
+      if (rand() > 0.72) {
+        ctx.fillStyle = 'rgba(190,110,60,0.35)';
+        ctx.beginPath();
+        ctx.ellipse(sx + sw * rand(), sy + sh * (0.4 + rand() * 0.4), 6 + rand() * 7, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      sx += sw + 5;
+    }
   }
-  for (var i = 0; i < 260; i++) {
-    var cx = STREET.x + rand() * STREET.w, cy = STREET.y + rand() * STREET.h;
-    ctx.fillStyle = rand() > 0.5 ? 'rgba(201,133,78,0.5)' : 'rgba(244,196,138,0.55)';
-    ctx.beginPath(); ctx.ellipse(cx, cy, 13 + rand() * 10, 7 + rand() * 5, 0, 0, Math.PI * 2); ctx.fill();
+  // Fallen bougainvillea petals + orange blossom, seeded.
+  var petal = seededRandom(777);
+  for (var p = 0; p < 90; p++) {
+    ctx.fillStyle = p % 3 ? 'rgba(232,106,160,0.55)' : 'rgba(255,246,227,0.7)';
+    ctx.beginPath();
+    ctx.ellipse(STREET.x + petal() * STREET.w, STREET.y + petal() * STREET.h,
+      3.4, 2.1, petal() * 3, 0, Math.PI * 2);
+    ctx.fill();
   }
   // Sun glare pooling in the middle of the street.
   var glare = ctx.createRadialGradient(640, 420, 60, 640, 420, 640);
@@ -75,6 +102,16 @@ function drawSurfaces(ctx, level) {
         var bx = s.x + 8 + rand2() * (s.w - 16), by = s.y + 10 + rand2() * (s.h - 16);
         ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + 3, by - 9); ctx.stroke();
       }
+      // Clover + tiny daisies so the lawn is a place, not a swatch.
+      for (var fl = 0; fl < 14; fl++) {
+        var fx2 = s.x + 10 + rand2() * (s.w - 20), fy2 = s.y + 10 + rand2() * (s.h - 20);
+        ctx.fillStyle = fl % 2 ? '#fff6e3' : '#f6d365';
+        ctx.beginPath(); ctx.arc(fx2, fy2, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e86a8a';
+        ctx.beginPath(); ctx.arc(fx2, fy2, 1.4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(46,94,52,0.65)'; ctx.lineWidth = 3;
+      drawRoundedRect(ctx, s.x + 2, s.y + 2, s.w - 4, s.h - 4, 14); ctx.stroke();
     } else if (s.kind === 'carpet') {
       ctx.fillStyle = PALETTE.carpet;
       drawRoundedRect(ctx, s.x, s.y, s.w, s.h, 8); ctx.fill();
@@ -92,18 +129,43 @@ function drawSurfaces(ctx, level) {
 }
 
 function drawShadeZones(ctx, level, time) {
+  // Living shade: deep teal core, soft scalloped edge, dappled light
+  // holes that drift slowly — cover still reads instantly (G3/G5).
   for (var i = 0; i < level.shades.length; i++) {
     var s = level.shades[i];
-    ctx.fillStyle = PALETTE.shade;
-    ctx.strokeStyle = PALETTE.shadeEdge;
-    ctx.lineWidth = 2.5;
-    ctx.setLineDash([9, 7]);
+    ctx.fillStyle = 'rgba(13,92,104,0.34)';
     if (s.kind === 'tree') {
-      ctx.beginPath(); ctx.arc(s.x + 10, s.y + 14, s.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(s.x + 14, s.y + 18, s.r + 7, 0, Math.PI * 2); ctx.fill();
     } else {
-      drawRoundedRect(ctx, s.x, s.y, s.w, s.h, 10); ctx.fill(); ctx.stroke();
+      drawRoundedRect(ctx, s.x + 7, s.y + 9, s.w, s.h, 12); ctx.fill();
     }
-    ctx.setLineDash([]);
+    ctx.fillStyle = PALETTE.shade;
+    if (s.kind === 'tree') {
+      ctx.beginPath(); ctx.arc(s.x + 10, s.y + 14, s.r, 0, Math.PI * 2); ctx.fill();
+      var rand = seededRandom(s.x + s.y * 3);
+      ctx.fillStyle = 'rgba(255,236,180,0.20)';
+      for (var d = 0; d < 16; d++) {
+        var a = rand() * Math.PI * 2, dist = rand() * s.r * 0.82;
+        var dx = Math.cos(a) * dist + Math.sin(time * 0.7 + d) * 3;
+        var dy = Math.sin(a) * dist + Math.cos(time * 0.6 + d * 1.7) * 2;
+        ctx.beginPath();
+        ctx.ellipse(s.x + 10 + dx, s.y + 14 + dy, 7 + rand() * 9, 4 + rand() * 5, a, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      drawRoundedRect(ctx, s.x, s.y, s.w, s.h, 10); ctx.fill();
+      // Dappled sun holes + a bright south edge where light spills in.
+      var randR = seededRandom(s.x * 3 + s.y * 5);
+      ctx.fillStyle = 'rgba(255,236,180,0.16)';
+      for (var dr = 0; dr < s.w * s.h / 2600; dr++) {
+        ctx.beginPath();
+        ctx.ellipse(s.x + 12 + randR() * (s.w - 24), s.y + 10 + randR() * (s.h - 20),
+          9 + randR() * 13, 5 + randR() * 6, randR() * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(255,244,205,0.28)';
+      drawRoundedRect(ctx, s.x + 4, s.y + s.h - 9, s.w - 8, 6, 3); ctx.fill();
+    }
   }
 }
 
@@ -127,7 +189,7 @@ function drawStripedCanopy(ctx, x, y, w, h, colorA, colorB) {
 function drawAwningsAndArcades(ctx, level) {
   for (var i = 0; i < level.shades.length; i++) {
     var s = level.shades[i];
-    if (s.kind === 'awning' || s.kind === 'stall') {
+    if (s.kind === 'awning') {
       drawStripedCanopy(ctx, s.x, s.y - 4, s.w, 20, '#0d6e76', '#fff6e3');
     } else if (s.kind === 'arcade') {
       ctx.fillStyle = '#e9d3ac';
@@ -144,20 +206,94 @@ function drawAwningsAndArcades(ctx, level) {
   }
 }
 
+var STALL_STYLES = [
+  { canopy: '#d94f3d', goods: ['#f28c28', '#f6a93b', '#e86a1f'], kind: 'oranges' },
+  { canopy: '#1f7a6d', goods: ['#7fb069', '#a7c957', '#386641'], kind: 'greens' },
+  { canopy: '#2e6fb7', goods: ['#f4d35e', '#ee964b', '#faf0ca'], kind: 'bread' },
+  { canopy: '#e86a8a', goods: ['#f28bb4', '#f6d365', '#a87fd0'], kind: 'flowers' },
+  { canopy: '#7a4a9e', goods: ['#9b5de5', '#f15bb5', '#fee440'], kind: 'cloth' }
+];
+function drawMarketStall(ctx, house, index) {
+  var style = STALL_STYLES[index % STALL_STYLES.length];
+  ctx.fillStyle = 'rgba(90,45,20,0.32)';
+  drawRoundedRect(ctx, house.x + 9, house.y + 12, house.w, house.h, 8); ctx.fill();
+  // Wooden counter with plank lines.
+  ctx.fillStyle = '#8a5a34';
+  drawRoundedRect(ctx, house.x, house.y + house.h * 0.42, house.w, house.h * 0.58, 6); ctx.fill();
+  ctx.strokeStyle = 'rgba(70,40,18,0.55)'; ctx.lineWidth = 2;
+  for (var px = house.x + 18; px < house.x + house.w - 8; px += 24) {
+    ctx.beginPath(); ctx.moveTo(px, house.y + house.h * 0.46); ctx.lineTo(px, house.y + house.h - 6); ctx.stroke();
+  }
+  // Crates of goods on the counter, each stall selling something else.
+  var rand = seededRandom(house.x * 5 + house.y);
+  var crates = Math.max(2, Math.floor(house.w / 52));
+  for (var c = 0; c < crates; c++) {
+    var cx = house.x + 10 + c * (house.w - 20) / crates;
+    var cw = (house.w - 20) / crates - 8;
+    ctx.fillStyle = '#a9743f';
+    ctx.fillRect(cx, house.y + house.h * 0.40, cw, 22);
+    ctx.strokeStyle = 'rgba(70,40,18,0.7)'; ctx.lineWidth = 1.6;
+    ctx.strokeRect(cx, house.y + house.h * 0.40, cw, 22);
+    for (var g = 0; g < 7; g++) {
+      ctx.fillStyle = style.goods[g % style.goods.length];
+      ctx.beginPath();
+      ctx.arc(cx + 7 + rand() * (cw - 14), house.y + house.h * 0.40 + 3 + rand() * 9,
+        style.kind === 'bread' ? 7 : 5.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.beginPath();
+      ctx.arc(cx + 5 + rand() * (cw - 14), house.y + house.h * 0.40 + 1 + rand() * 6, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  // Posts + big striped canopy with scalloped valance (the shade maker).
+  ctx.fillStyle = '#6e4526';
+  ctx.fillRect(house.x + 5, house.y + 8, 6, house.h * 0.42);
+  ctx.fillRect(house.x + house.w - 11, house.y + 8, 6, house.h * 0.42);
+  drawStripedCanopy(ctx, house.x - 6, house.y - 4, house.w + 12, 30, style.canopy, '#fff6e3');
+  ctx.strokeStyle = 'rgba(90,45,20,0.5)'; ctx.lineWidth = 2.5;
+  drawRoundedRect(ctx, house.x, house.y + house.h * 0.42, house.w, house.h * 0.58, 6); ctx.stroke();
+}
+
 function drawHouseBlock(ctx, house, index) {
+  if (house.label === 'STALL') { drawMarketStall(ctx, house, index); return; }
   // Drop shadow to the south-east: noon sun, short and hard.
   ctx.fillStyle = 'rgba(90,45,20,0.30)';
   drawRoundedRect(ctx, house.x + 9, house.y + 11, house.w, house.h, 8); ctx.fill();
   ctx.fillStyle = house.wall;
   drawRoundedRect(ctx, house.x, house.y, house.w, house.h, 8); ctx.fill();
   // Tiled roof inset, ridge line, tile courses.
-  var inset = Math.min(20, house.h * 0.22);
+  var inset = Math.min(13, house.h * 0.16);
   ctx.fillStyle = house.roof;
   drawRoundedRect(ctx, house.x + inset, house.y + inset, house.w - inset * 2, house.h - inset * 2, 6);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(90,30,15,0.45)'; ctx.lineWidth = 2;
-  for (var ty = house.y + inset + 13; ty < house.y + house.h - inset - 4; ty += 13) {
-    ctx.beginPath(); ctx.moveTo(house.x + inset + 3, ty); ctx.lineTo(house.x + house.w - inset - 3, ty); ctx.stroke();
+  // Curved terracotta tile rows: each tile a lit arc over a shadow arc.
+  var tileRand = seededRandom(house.x + house.y * 7);
+  for (var ty = house.y + inset + 6; ty < house.y + house.h - inset - 4; ty += 14) {
+    for (var tx = house.x + inset + 4; tx < house.x + house.w - inset - 10; tx += 17) {
+      var warm = tileRand();
+      ctx.fillStyle = warm > 0.66 ? 'rgba(232,130,84,0.85)' : warm > 0.33 ? 'rgba(205,96,58,0.85)' : 'rgba(178,74,44,0.85)';
+      ctx.beginPath(); ctx.arc(tx + 8, ty + 7, 8, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = 'rgba(255,214,170,0.45)';
+      ctx.beginPath(); ctx.arc(tx + 6, ty + 5, 4.6, Math.PI, 0); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(90,30,15,0.35)';
+    ctx.fillRect(house.x + inset + 2, ty + 7, house.w - inset * 2 - 4, 2.4);
+  }
+  // Bougainvillea spilling over one corner + flower boxes.
+  var bx = house.x + house.w - 16, by = house.y + 14;
+  var bloom = seededRandom(house.x * 11 + index);
+  for (var b = 0; b < 22; b++) {
+    ctx.fillStyle = b % 3 ? '#e86aa0' : '#c94f7c';
+    ctx.beginPath();
+    ctx.arc(bx + (bloom() - 0.5) * 44, by + bloom() * 34, 4.4 + bloom() * 3.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(56,102,65,0.85)';
+  for (var lf = 0; lf < 10; lf++) {
+    ctx.beginPath();
+    ctx.ellipse(bx + (bloom() - 0.5) * 48, by + bloom() * 36, 6, 3.4, bloom() * 3, 0, Math.PI * 2);
+    ctx.fill();
   }
   ctx.strokeStyle = 'rgba(255,220,180,0.65)'; ctx.lineWidth = 4;
   ctx.beginPath();
@@ -186,21 +322,42 @@ function drawHouseBlock(ctx, house, index) {
 }
 
 function drawOrangeTree(ctx, shade, time) {
+  // Layered canopy (G2): dark base south-east, mid leaf, sunlit crown
+  // toward upper-left, oranges with a specular dot. Sways gently.
+  var sway = Math.sin(time * 0.9 + shade.x * 0.05) * 2.2;
+  var rand = seededRandom(shade.x * 3 + shade.y);
+  var blobs = [];
+  for (var i = 0; i < 17; i++) {
+    var a = rand() * Math.PI * 2, d = rand() * shade.r * 0.60;
+    blobs.push({ x: shade.x + Math.cos(a) * d, y: shade.y + Math.sin(a) * d, r: 19 + rand() * 16 });
+  }
+  ctx.fillStyle = '#24512e';
+  for (var b0 = 0; b0 < blobs.length; b0++) {
+    ctx.beginPath(); ctx.arc(blobs[b0].x + 5 + sway * 0.4, blobs[b0].y + 7, blobs[b0].r, 0, Math.PI * 2); ctx.fill();
+  }
+  for (var b1 = 0; b1 < blobs.length; b1++) {
+    ctx.fillStyle = b1 % 3 ? PALETTE.leaf : '#3e7d3a';
+    ctx.beginPath(); ctx.arc(blobs[b1].x + sway * 0.7, blobs[b1].y, blobs[b1].r * 0.94, 0, Math.PI * 2); ctx.fill();
+  }
+  for (var b2 = 0; b2 < blobs.length; b2 += 2) {
+    ctx.fillStyle = PALETTE.leafLight;
+    ctx.beginPath();
+    ctx.arc(blobs[b2].x - 7 + sway, blobs[b2].y - 8, blobs[b2].r * 0.52, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.fillStyle = '#6e4526';
   ctx.beginPath(); ctx.arc(shade.x, shade.y, 9, 0, Math.PI * 2); ctx.fill();
-  var rand = seededRandom(shade.x * 3 + shade.y);
-  for (var i = 0; i < 15; i++) {
-    var a = rand() * Math.PI * 2, d = rand() * shade.r * 0.62;
-    var lx = shade.x + Math.cos(a) * d, ly = shade.y + Math.sin(a) * d;
-    ctx.fillStyle = i % 3 ? PALETTE.leaf : PALETTE.leafLight;
-    ctx.beginPath(); ctx.arc(lx, ly, 20 + rand() * 15, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.fillStyle = PALETTE.orange;
-  for (var o = 0; o < 13; o++) {
-    var oa = rand() * Math.PI * 2, od = 12 + rand() * shade.r * 0.72;
-    ctx.beginPath();
-    ctx.arc(shade.x + Math.cos(oa) * od, shade.y + Math.sin(oa) * od, 5.5, 0, Math.PI * 2);
-    ctx.fill();
+  ctx.fillStyle = '#8a5f36';
+  ctx.beginPath(); ctx.arc(shade.x - 3, shade.y - 3, 4.5, 0, Math.PI * 2); ctx.fill();
+  for (var o = 0; o < 11; o++) {
+    var oa = rand() * Math.PI * 2, od = 12 + rand() * shade.r * 0.74;
+    var ox = shade.x + Math.cos(oa) * od + sway * 0.8, oy = shade.y + Math.sin(oa) * od;
+    ctx.fillStyle = '#d96f16';
+    ctx.beginPath(); ctx.arc(ox + 1.4, oy + 1.8, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = PALETTE.orange;
+    ctx.beginPath(); ctx.arc(ox, oy, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,240,205,0.9)';
+    ctx.beginPath(); ctx.arc(ox - 2, oy - 2.2, 1.9, 0, Math.PI * 2); ctx.fill();
   }
 }
 
@@ -403,6 +560,13 @@ function drawGrandmother(ctx, guard, time) {
   ctx.quadraticCurveTo(guard.x - 17, guard.y - 12, guard.x, guard.y - 14 - bob);
   ctx.quadraticCurveTo(guard.x + 17, guard.y - 12, guard.x + 19, guard.y + 20 - bob);
   ctx.closePath(); ctx.fill();
+  // Dress pattern: tiny cream dots so she is a person, not a cone.
+  ctx.fillStyle = 'rgba(255,246,227,0.5)';
+  for (var dot = 0; dot < 9; dot++) {
+    ctx.beginPath();
+    ctx.arc(guard.x - 12 + (dot % 3) * 12, guard.y + 2 + Math.floor(dot / 3) * 7 - bob, 1.9, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.fillStyle = 'rgba(255,246,227,0.85)';   // apron
   ctx.beginPath();
   ctx.moveTo(guard.x - 10, guard.y + 19 - bob);
@@ -468,15 +632,30 @@ function drawCourier(ctx, player, time) {
   ctx.stroke();
   ctx.fillStyle = PALETTE.courierShirt;
   ctx.beginPath(); ctx.arc(player.x, player.y - 2 - bob + crouch, 16, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#b07a45';   // the parcel that must not wake anyone
-  drawRoundedRect(ctx, player.x - 13, player.y - 16 - bob + crouch, 26, 20, 3); ctx.fill();
-  ctx.strokeStyle = '#7a5228'; ctx.lineWidth = 2;
+  // Fluttering scarf behind the neck — motion you can feel (G5).
+  var scarfWave = Math.sin(time * 7 + player.walkPhase) * 4;
+  ctx.fillStyle = '#e86a8a';
   ctx.beginPath();
-  ctx.moveTo(player.x, player.y - 16 - bob + crouch);
-  ctx.lineTo(player.x, player.y + 4 - bob + crouch);
-  ctx.moveTo(player.x - 13, player.y - 6 - bob + crouch);
-  ctx.lineTo(player.x + 13, player.y - 6 - bob + crouch);
-  ctx.stroke();
+  ctx.moveTo(player.x - 4, player.y - 12 - bob + crouch);
+  ctx.quadraticCurveTo(player.x - 24, player.y - 8 - bob + scarfWave,
+    player.x - 30, player.y + 3 - bob + scarfWave * 1.4);
+  ctx.quadraticCurveTo(player.x - 17, player.y + 2 - bob, player.x - 3, player.y - 3 - bob + crouch);
+  ctx.closePath(); ctx.fill();
+  // Pink gelato delivery box with a cone emblem — the cargo is the story.
+  ctx.fillStyle = '#fff6e3';
+  drawRoundedRect(ctx, player.x - 14, player.y - 17 - bob + crouch, 28, 21, 4); ctx.fill();
+  ctx.fillStyle = '#e86a8a';
+  drawRoundedRect(ctx, player.x - 14, player.y - 17 - bob + crouch, 28, 7, 4); ctx.fill();
+  ctx.strokeStyle = '#c65a35'; ctx.lineWidth = 2;
+  drawRoundedRect(ctx, player.x - 14, player.y - 17 - bob + crouch, 28, 21, 4); ctx.stroke();
+  ctx.fillStyle = '#f6d365';
+  ctx.beginPath();
+  ctx.moveTo(player.x - 4, player.y - 4 - bob + crouch);
+  ctx.lineTo(player.x + 4, player.y - 4 - bob + crouch);
+  ctx.lineTo(player.x, player.y + 3 - bob + crouch);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#f28bb4';
+  ctx.beginPath(); ctx.arc(player.x, player.y - 6 - bob + crouch, 4.6, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = PALETTE.skin;
   ctx.beginPath(); ctx.arc(player.x, player.y - 20 - bob + crouch, 11, 0, Math.PI * 2); ctx.fill();
   var fx = Math.cos(player.facing), fy = Math.sin(player.facing);
@@ -575,6 +754,95 @@ function drawDustParticles(ctx, state) {
   }
 }
 
+// ---- ambient life (Dani: jangan kaku, jangan sepi) ----
+// Deterministic from time so staged screenshots stay reproducible.
+function drawAmbientLife(ctx, state) {
+  var time = state.time;
+  // Pigeons circling the plaza, wings flapping, soft shadows below.
+  for (var b = 0; b < 5; b++) {
+    var phase = time * 0.14 + b * 1.27;
+    var bx = 640 + Math.cos(phase) * (330 + b * 46);
+    var by = 430 + Math.sin(phase * 1.35) * 150 - 60;
+    var flap = Math.sin(time * 11 + b * 2.1) * 7;
+    ctx.fillStyle = 'rgba(90,45,20,0.20)';
+    ctx.beginPath(); ctx.ellipse(bx + 26, by + 74, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#4a5568'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(bx - 13, by - flap); ctx.quadraticCurveTo(bx - 4, by + 3, bx, by);
+    ctx.quadraticCurveTo(bx + 4, by + 3, bx + 13, by - flap);
+    ctx.stroke();
+    ctx.fillStyle = '#718096';
+    ctx.beginPath(); ctx.ellipse(bx, by, 7, 4.4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath(); ctx.arc(bx + 6, by - 2, 3, 0, Math.PI * 2); ctx.fill();
+  }
+  // Butterflies wandering between flower spots.
+  var spots = [[210, 640], [1080, 300], [760, 660], [330, 250]];
+  for (var f = 0; f < spots.length; f++) {
+    var fx = spots[f][0] + Math.sin(time * 0.8 + f * 2.4) * 34;
+    var fy = spots[f][1] + Math.cos(time * 1.1 + f * 1.9) * 20;
+    var wing = Math.abs(Math.sin(time * 14 + f)) * 7 + 2;
+    ctx.fillStyle = f % 2 ? 'rgba(242,139,180,0.92)' : 'rgba(244,197,66,0.92)';
+    ctx.beginPath(); ctx.ellipse(fx - wing * 0.7, fy, wing, 5.4, -0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(fx + wing * 0.7, fy, wing, 5.4, 0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2c1c10';
+    ctx.beginPath(); ctx.ellipse(fx, fy, 2, 5, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // Golden pollen drifting through the sunbeams.
+  var rand = seededRandom(4242);
+  for (var p = 0; p < 46; p++) {
+    var px = STREET.x + ((rand() * STREET.w + time * (7 + rand() * 9)) % STREET.w);
+    var py = STREET.y + rand() * STREET.h + Math.sin(time * 1.4 + p * 1.7) * 7;
+    ctx.fillStyle = 'rgba(255,230,160,' + (0.28 + 0.3 * Math.abs(Math.sin(time * 2 + p))) + ')';
+    ctx.beginPath(); ctx.arc(px, py, 1.9, 0, Math.PI * 2); ctx.fill();
+  }
+  // Heat shimmer: faint wavy ribbons rising off sunlit stone.
+  ctx.strokeStyle = 'rgba(255,244,214,0.20)'; ctx.lineWidth = 3;
+  for (var h = 0; h < 7; h++) {
+    var hx = 240 + h * 150, hy = 690;
+    ctx.beginPath();
+    for (var seg = 0; seg <= 4; seg++) {
+      var yy = hy - seg * 17;
+      var xx = hx + Math.sin(time * 3.2 + seg * 1.4 + h * 2) * 6;
+      if (seg === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+    }
+    ctx.stroke();
+  }
+}
+function drawForegroundFrame(ctx, state) {
+  // Depth layer 3: out-of-focus-feeling corner foliage + bougainvillea
+  // framing the plaza like the concept poster (G4/G6).
+  var time = state.time;
+  var sway = Math.sin(time * 0.8) * 3;
+  var corners = [
+    { x: -30, y: HUD_H - 26, s: 1 }, { x: VIEW_W + 26, y: VIEW_H + 20, s: -1 }
+  ];
+  for (var c = 0; c < corners.length; c++) {
+    var corner = corners[c];
+    var rand = seededRandom(900 + c * 37);
+    for (var i = 0; i < 11; i++) {
+      var lx = corner.x + corner.s * rand() * 135 + sway * rand();
+      var ly = corner.y + (c === 0 ? 1 : -1) * rand() * 82;
+      ctx.fillStyle = i % 3 ? 'rgba(44,95,54,0.88)' : 'rgba(72,128,74,0.88)';
+      ctx.beginPath(); ctx.arc(lx, ly, 18 + rand() * 22, 0, Math.PI * 2); ctx.fill();
+    }
+    for (var b = 0; b < 17; b++) {
+      var ox = corner.x + corner.s * rand() * 145;
+      var oy = corner.y + (c === 0 ? 1 : -1) * rand() * 88;
+      ctx.fillStyle = b % 2 ? '#e86aa0' : '#f28c28';
+      ctx.beginPath(); ctx.arc(ox, oy, 6 + rand() * 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,240,205,0.75)';
+      ctx.beginPath(); ctx.arc(ox - 2, oy - 2, 2, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  // Warm grade + gentle vignette so the centre pops at thumbnail size.
+  var vig = ctx.createRadialGradient(640, 440, 380, 640, 440, 860);
+  vig.addColorStop(0, 'rgba(255,190,90,0.05)');
+  vig.addColorStop(1, 'rgba(80,35,10,0.26)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, HUD_H, VIEW_W, VIEW_H - HUD_H);
+}
+
 // One full street frame, back to front.
 function drawLevelScene(ctx, state) {
   var level = state.level, time = state.time;
@@ -597,6 +865,8 @@ function drawLevelScene(ctx, state) {
   for (var g = 0; g < state.guards.length; g++) drawGrandmother(ctx, state.guards[g], time);
   drawCourier(ctx, state.player, time);
   drawDustParticles(ctx, state);
+  drawAmbientLife(ctx, state);
+  drawForegroundFrame(ctx, state);
   if (level.hints) {
     for (var h = 0; h < level.hints.length; h++) {
       drawLabelPill(ctx, level.hints[h].x, level.hints[h].y, level.hints[h].text,
