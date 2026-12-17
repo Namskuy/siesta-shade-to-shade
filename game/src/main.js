@@ -239,24 +239,25 @@ function stageScreenshotScene(state, scene) {
     // Market at Noon mid-action: courier cooling in stall shade at the
     // edge of a cone, HEAT high, alarm raised, cart in view top-right.
     startStreet(state, 2);
-    state.player.x = 632; state.player.y = 442;
+    state.player.x = 576; state.player.y = 436;
     state.player.heat = 64; state.player.inShade = true;
     state.player.hasParasol = true; state.player.olives = 3;
     state.player.facing = -0.5; state.player.moving = true; state.player.walkPhase = 2.2;
     state.alarm = 1; state.levelTime = 38;
     applyVillageAlarmToGuards(state.guards, 1);
     placeGuardForScene(state.guards[0], 470, 262, 0.12, 0.18);
-    placeGuardForScene(state.guards[1], 640, 560, -1.35, 0.42);
+    placeGuardForScene(state.guards[1], 720, 578, -2.05, 0.58);
     placeGuardForScene(state.guards[2], 1006, 438, 2.85, 0.08);
-    state.noiseRings.push(createNoiseRing(632, 442, 118, 'steps'));
+    state.noiseRings.push(createNoiseRing(576, 436, 118, 'steps'));
+    state.cats[1].x = 1006; state.cats[1].y = 434;
     state.noiseRings[0].age = 0.4;
     state.banner = 'Near miss! Village alarm 1/3 — cones widen!';
     state.bannerTimer = 3;
-    Input.mouseX = 830; Input.mouseY = 330;
+    Input.mouseX = 860; Input.mouseY = 340;
   } else if (scene === 'nearmiss') {
     // Gravel crunch, a woken cat, and a grandmother turning with '?'.
     startStreet(state, 2);
-    state.player.x = 612; state.player.y = 458;
+    state.player.x = 590; state.player.y = 450;
     state.player.heat = 47; state.player.inShade = false;
     state.player.facing = 0.4; state.player.moving = true; state.player.walkPhase = 4.1;
     state.levelTime = 26; state.catsWoken = 1;
@@ -265,7 +266,7 @@ function stageScreenshotScene(state, scene) {
     placeGuardForScene(state.guards[2], 1040, 380, 3.0, 0.05);
     state.guards[1].state = 'investigate';
     state.cats[0].awake = true; state.cats[0].meowTimer = 1.6;
-    state.noiseRings.push(createNoiseRing(612, 458, 118, 'steps'));
+    state.noiseRings.push(createNoiseRing(590, 450, 118, 'steps'));
     state.noiseRings[0].age = 0.45;
     state.noiseRings.push(createNoiseRing(state.cats[0].x, state.cats[0].y, 205, 'meow'));
     state.noiseRings[1].age = 0.3;
@@ -285,6 +286,21 @@ function stageScreenshotScene(state, scene) {
     state.player.x = state.level.exit.x - 70;
     state.player.y = state.level.exit.y + 30;
     state.screen = 'win';
+  } else if (scene.indexOf('street') === 0) {
+    // Any street, mid-patrol, for visual checks of every layout.
+    var idx = clampValue(parseInt(scene.slice(6), 10) - 1 || 0, 0, LEVELS.length - 1);
+    startStreet(state, idx);
+    state.bannerTimer = 0;
+    state.player.x = (state.level.start.x + state.level.exit.x) / 2;
+    state.player.y = (state.level.start.y + state.level.exit.y) / 2;
+    state.player.moving = true; state.player.walkPhase = 2.4;
+    state.player.facing = 0.3; state.levelTime = 20;
+    state.guards.forEach(function (g, gi) {
+      var a = g.route[0], b = g.route[1] || g.route[0];
+      placeGuardForScene(g, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2,
+        Math.atan2(b[1] - a[1], b[0] - a[0]), gi === 0 ? 0.4 : 0.05);
+    });
+    Input.mouseX = state.player.x + 180; Input.mouseY = state.player.y - 60;
   } else if (scene === 'title') {
     state.screen = 'title';
   }

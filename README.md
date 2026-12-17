@@ -28,7 +28,17 @@ serve the folder with any static server.
 - Six streets, three stars each: unseen, no cat woken, under par time.
 
 All art is drawn in canvas 2D and all sound is WebAudio synthesis; there
-are no external assets, fonts or libraries.
+are no external assets, fonts or libraries. The v3 visual rebuild paints
+a Spanish noon with one hard sun from the upper-right: every cast shadow
+falls lower-left in cool teal (the shade you hide in *is* those shadows),
+houses are 2.5D hip roofs over plaster facades with teal shutters and
+flower boxes, market stalls sell different goods under pitched striped
+canopies, and the grandmothers are full characters — grey bun, round
+spectacles, fringed shawl, lace apron, cane and fan — while the courier
+runs with a fluttering scarf and the gelato parcel on his back. The
+plaza lives: laundry flutters, pigeons peck and circle, pollen drifts
+through the light, leaves spiral off the orange trees, chimney smoke
+curls, and cats sleep on roofs.
 
 ## Hand-in
 
