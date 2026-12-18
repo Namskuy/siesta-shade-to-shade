@@ -3,26 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Last Train to Dawn — a sleeping-car stealth</title>
+<title>PRESSRUN — Steal the Dawn Plates</title>
 <style>
-  html, body { margin: 0; padding: 0; background: #0d1624; height: 100%; }
+  html, body { margin: 0; padding: 0; background: #0d1521; height: 100%; }
   body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
   canvas { width: min(100vw, calc(100vh * 16 / 9)); height: auto; display: block;
-           border-radius: 10px; box-shadow: 0 24px 80px rgba(0,0,0,.65); }
+           border-radius: 10px; box-shadow: 0 24px 80px rgba(0,0,0,.65); cursor: crosshair; }
 </style>
 </head>
 <body>
 <canvas id="game" width="1280" height="720"></canvas>
-<script src="src/config-palette.js"></script>
-<script src="src/levels-carriages.js"></script>
-<script src="src/audio-synth.js"></script>
-<script src="src/guards-patrols.js"></script>
-<script src="src/vision-cones-detection.js"></script>
-<script src="src/noise-hiding-distractions.js"></script>
-<script src="src/render-characters.js"></script>
-<script src="src/render-train-interiors.js"></script>
-<script src="src/ambient-particles.js"></script>
-<script src="src/hud-screens.js"></script>
-<script src="src/main-game.js"></script>
+<script src="src/levels.js"></script>
+<script src="src/engine.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/render.js"></script>
+<script src="src/hud.js"></script>
+<script src="src/main.js"></script>
 </body>
 </html>

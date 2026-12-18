@@ -1,45 +1,46 @@
 [![make.fun · best-stealth-game-20261216-1200](https://make.fun/badge/best-stealth-game-20261216-1200.svg)](https://make.fun/bounty/best-stealth-game-20261216-1200?utm_source=github&utm_medium=readme&utm_campaign=best-stealth-game-20261216-1200)
 [![rank](https://make.fun/badge/best-stealth-game-20261216-1200/Namskuy/siesta-shade-to-shade/rank.svg)](https://make.fun/bounty/best-stealth-game-20261216-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-stealth-game-20261216-1200)
 [![reward](https://make.fun/badge/best-stealth-game-20261216-1200/Namskuy/siesta-shade-to-shade/reward.svg)](https://make.fun/bounty/best-stealth-game-20261216-1200?utm_source=github&utm_medium=readme&utm_campaign=best-stealth-game-20261216-1200)
+# PRESSRUN — Steal the Dawn Plates
 
-# LAST TRAIN TO DAWN — a sleeping-car stealth
+A newsboy slips into a midnight printing house to steal the printing
+plates of the dawn edition. Every few seconds the great press **roars**
+— and while it roars, your footsteps are masked. Steam valves slice
+lantern vision cones in two. Lantern guards, a scent-tracking press
+dog, brass cameras, creaky pallets, ink spills, a locked gate and a
+master key stand between you and the green door.
 
-Pip, a thimble-sized fox courier, must sneak four carriages of the
-night train before dawn — the Sleeping Car, the Dining Car, Mail &
-Luggage and the Observation Car — lifting each carriage's treasure
-(Golden Ticket, Brass Key, Sealed Parcel, Star Compass) and slipping
-through the dawn door without waking the passengers or being caught
-in a lantern cone.
+Art: sprite sheets, press-hall background, menu and HUD reference
+generated for this game and cut/alpha-keyed by `tools/cut_assets.py`;
+each of the 6 levels is a graded/flipped/cropped variation of the hall
+with its own cover layout. All sound is procedural Web Audio.
 
 ## How to play
 
-Open `game/index.html` in a desktop browser. No network, no assets —
-every carriage, character and cone is drawn in code.
+Open `game/index.html` in a desktop browser. No network needed.
 
-- **A/D or ←/→** — move (easing, squash-and-stretch, scarf and tail)
-- **W / Space** — hop onto luggage racks, tables and the piano
-- **S / Shift** — crouch-sneak: silent, small, hidden behind seat-backs,
-  crate stacks, mail sacks and suitcases
-- **Click** — throw a coin; guards investigate the ping
-- **Q** — smoke puff that breaks detection · **F** — snuff the nearest lamp
-- **P** pause · **R** restart carriage · **M** mute
+- **WASD / arrows** — move · **SHIFT** — sneak (slow, quiet, small)
+- **CLICK** — throw a gold type-block decoy; guards investigate the clink
+- **E / Space** — steam valve, light breaker, gate, vent
+- **Q** — ink smoke (breaks detection and the dog's scent)
+- **P** pause · **R** restart · **M** mute
 
-Vision cones are raycast against cover, so a seat-back visibly cuts
-the light. Detection is gradual (? → !) and drains in shadow, so a
-near-miss can be recovered. Carpet is silent, bare boards creak and
-metal grates clang — noise wakes sleeping passengers and the cat.
-Biscuit the dog patrols by scent. Three alarms and the whole
-carriage wakes. Coins, a ghost (no-alarm) run and a swift crossing
-earn stars.
+Steal every plate, pocket gold type sorts for bonus, exit green.
+Detection is gradual (? → !) and drains when you break sight — a
+near-miss is recoverable. Caught costs an alarm and sends you back to
+the shadows with plates kept. Zero alarms earns the **GHOST** rank.
 
 ## What's inside
 
-- 4 carriages, each its own palette, props and patrol puzzle
-- 5 guard kinds — lantern inspector, sharp-eared conductor, waiter,
-  chef, porter — plus a scent dog and a sleeping cat
-- Layered illustrative characters, dawn rushing past the windows,
-  brass lamps, chandelier, dust in the lamplight, teapot steam,
-  swaying straps and curtains, breathing passengers
-- Source split by system in `game/src/` (patrols, vision cones,
-  detection, noise, hiding, distractions, interiors, characters,
-  ambient, HUD, audio synth)
+- 6 handcrafted levels: First Edition, Paper Mountain, Ink & Ivory,
+  The Kennel Shift, Camera Row, Dawn Deadline
+- Signature press-roar noise masking + steam valves that cut
+  raycast vision cones (cones are clipped by cover in real time)
+- 3-state guard AI (patrol → suspicious → alert), captain, spotter,
+  editor, scent dog that barks guards over, sweeping brass cameras
+- Traps & gadgets: creaky pallets, ink spills with footprints,
+  locked gate + master key, light breaker, vents, decoys, ink smoke
+- Brass HUD: noise gauge with press-cycle bar, plates counter,
+  suspicion eye, gadget hotbar; pause modal and Ghost stage-clear card
+- Source split by system in `game/src/` (levels, engine, audio,
+  render, hud, main); `node harness.js` runs 26 logic checks
