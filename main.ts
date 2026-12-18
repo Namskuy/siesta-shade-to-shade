@@ -1,7 +1,7 @@
-// TIPTOE TOWN — The Little Night Visitor: a house-to-house stealth
-// game (Node 22, standard library only). Nino tiptoes through three
-// warm houses, grabs each treasure, and slips out the glowing window.
-// The game is this repository's game/ folder — plain static
+// LAST TRAIN TO DAWN — a sleeping-car stealth game (Node 22, standard
+// library only). Pip the fox courier sneaks four carriages of the night
+// train before dawn, lifting each treasure and slipping through the dawn
+// door unseen. The game is this repository's game/ folder — plain static
 // files a desktop browser plays offline, keyboard and mouse, no network.
 // This program hands it in: it copies game/ and screenshots/ from beside
 // this file to /output (MAKEFUN_OUTPUT_DIR outside the grader) and writes
@@ -34,4 +34,4 @@ writeFileSync(join(out, 'dossier.json'), buildDossier(out, {
 // Deterministic by construction: the same repository always copies the
 // same bytes and buildDossier derives dossier.json from them alone, so
 // the grader's two runs match byte for byte.
-console.log('TIPTOE TOWN handed in: game/, screenshots/ and dossier.json written to ' + out);
+console.log('LAST TRAIN TO DAWN handed in: game/, screenshots/ and dossier.json written to ' + out);

@@ -2,48 +2,44 @@
 [![rank](https://make.fun/badge/best-stealth-game-20261216-1200/Namskuy/siesta-shade-to-shade/rank.svg)](https://make.fun/bounty/best-stealth-game-20261216-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-stealth-game-20261216-1200)
 [![reward](https://make.fun/badge/best-stealth-game-20261216-1200/Namskuy/siesta-shade-to-shade/reward.svg)](https://make.fun/bounty/best-stealth-game-20261216-1200?utm_source=github&utm_medium=readme&utm_campaign=best-stealth-game-20261216-1200)
 
-# TIPTOE TOWN — The Little Night Visitor
+# LAST TRAIN TO DAWN — a sleeping-car stealth
 
-An original house-to-house stealth game for the make.fun bounty
-"Make the best stealth game" (`best-stealth-game-20261216-1200`).
-Nino, a little night visitor with a teal hood, a mask and a loot
-sack, tiptoes through three warm houses — Grandma Plum's cottage,
-the Baker's house and Mayor Marigold's mansion. Grab each house's
-treasure (golden teapot, jewel cake, star sapphire), dodge the
-residents' patrols and vision cones, and slip out the glowing
-window.
+Pip, a thimble-sized fox courier, must sneak four carriages of the
+night train before dawn — the Sleeping Car, the Dining Car, Mail &
+Luggage and the Observation Car — lifting each carriage's treasure
+(Golden Ticket, Brass Key, Sealed Parcel, Star Compass) and slipping
+through the dawn door without waking the passengers or being caught
+in a lantern cone.
 
 ## How to play
 
-Open `game/index.html` in a desktop browser. Fully offline, no
-network, no external assets — everything is drawn in code.
+Open `game/index.html` in a desktop browser. No network, no assets —
+every carriage, character and cone is drawn in code.
 
-- **WASD / arrow keys** — move (easing, squash-and-stretch bob)
-- **Shift** — sneak: slower, quieter, harder to spot
-- **Click / Space** — toss a toy mouse to distract (3 per house)
-- **P** pause · **R** restart house · **M** mute
+- **A/D or ←/→** — move (easing, squash-and-stretch, scarf and tail)
+- **W / Space** — hop onto luggage racks, tables and the piano
+- **S / Shift** — crouch-sneak: silent, small, hidden behind seat-backs,
+  crate stacks, mail sacks and suitcases
+- **Click** — throw a coin; guards investigate the ping
+- **Q** — smoke puff that breaks detection · **F** — snuff the nearest lamp
+- **P** pause · **R** restart carriage · **M** mute
 
-Vision cones are blocked by walls and furniture. Lamp light makes
-you easier to spot; sneaking in shadow is safer. Being spotted
-raises an alarm and bounces you back to the window with wider
-cones — three alarms and the whole street wakes up. Optional
-coins and a no-alarm run earn stars per house.
+Vision cones are raycast against cover, so a seat-back visibly cuts
+the light. Detection is gradual (? → !) and drains in shadow, so a
+near-miss can be recovered. Carpet is silent, bare boards creak and
+metal grates clang — noise wakes sleeping passengers and the cat.
+Biscuit the dog patrols by scent. Three alarms and the whole
+carriage wakes. Coins, a ghost (no-alarm) run and a swift crossing
+earn stars.
 
-Layered illustrative sprites, warm dollhouse interiors, moon
-shafts, lamp pools, a fireplace, a sleeping cat, a pendulum
-clock, swaying curtains, dust motes, kettle steam and a fish
-tank keep every room alive. Gradual detection with ? / !
-suspicion, alarm escalation, stars, a title poster and a win
-screen, plus a tiny WebAudio synth.
+## What's inside
 
-## Hand-in
-
-`main.ts` (Node 22, standard library only) copies `game/` and
-`screenshots/` to `/output` (`MAKEFUN_OUTPUT_DIR` outside the
-grader) and writes `dossier.json` via `vendor/makefun-game.ts`.
-
-```sh
-mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-```
-
-MIT licensed.
+- 4 carriages, each its own palette, props and patrol puzzle
+- 5 guard kinds — lantern inspector, sharp-eared conductor, waiter,
+  chef, porter — plus a scent dog and a sleeping cat
+- Layered illustrative characters, dawn rushing past the windows,
+  brass lamps, chandelier, dust in the lamplight, teapot steam,
+  swaying straps and curtains, breathing passengers
+- Source split by system in `game/src/` (patrols, vision cones,
+  detection, noise, hiding, distractions, interiors, characters,
+  ambient, HUD, audio synth)
